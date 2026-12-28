@@ -9,11 +9,15 @@
  *  - عند نزول إصدار جديد يتم تنزيله في الخلفية، ويسأل التطبيقُ المستخدمَ:
  *    "تحديث الآن" أو "البقاء على الإصدار الحالي".
  *  - يتم الاحتفاظ بالإصدار السابق لإمكانية الرجوع إليه.
+ *  - من 2.5.0 (إيقاف حساباتي والانتقال لأرزقي): التحديث إجباري. أي جهاز عليه إصدار أقدم بيتنقل
+ *    للإصدار ده أول ما يوصله، والصفحات المفتوحة بتتحمّل من جديد، ومفيش رجوع لإصدار أقدم.
  *
  * عند إصدار تحديث جديد: غيّر SW_VERSION هنا + APP_VERSION في index.html + version.json
  * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
  */
-const SW_VERSION = "2.5.0";
+const SW_VERSION = "2.5.1";
+// أقل إصدار مسموح بيه: أي إصدار أقدم مش بيتعرض ولا يترجعله
+const MIN_VERSION = "2.5.0";
 
 const APP_PREFIX = "hesabaty-app-";
 const META_CACHE = "hesabaty-meta";
@@ -67,7 +71,7 @@ async function cachedVersions() {
 }
 
 async function cleanupCaches(meta) {
-  const keep = new Set([meta.active, meta.previous, SW_VERSION].filter(Boolean).map(v => APP_PREFIX + v));
+  const keep = new Set([meta.active, meta.previous, SW_VERSION].filter(v => v && cmpVer(v, MIN_VERSION) >= 0).map(v => APP_PREFIX + v));
   const keys = await caches.keys();
   await Promise.all(keys.map(k => {
     if (LEGACY_CACHES.includes(k)) return caches.delete(k);
@@ -80,15 +84,16 @@ async function cleanupCaches(meta) {
 async function resolveActiveVersion() {
   const meta = await readMeta();
   const versions = await cachedVersions();
-  if (meta.active && versions.includes(meta.active)) return meta.active;
+  if (meta.active && versions.includes(meta.active) && cmpVer(meta.active, MIN_VERSION) >= 0) return meta.active;
   return SW_VERSION;
 }
 
 async function versionInfo() {
   const meta = await readMeta();
   const versions = await cachedVersions();
-  const active = (meta.active && versions.includes(meta.active)) ? meta.active : SW_VERSION;
-  const previous = (meta.previous && meta.previous !== active && versions.includes(meta.previous)) ? meta.previous : null;
+  const ok = v => v && versions.includes(v) && cmpVer(v, MIN_VERSION) >= 0;
+  const active = ok(meta.active) ? meta.active : SW_VERSION;
+  const previous = (ok(meta.previous) && meta.previous !== active) ? meta.previous : null;
   return {
     type: "VERSION_INFO",
     active,
@@ -100,6 +105,7 @@ async function versionInfo() {
 
 async function setVersion(version) {
   const versions = await cachedVersions();
+  if (cmpVer(version, MIN_VERSION) < 0) return Object.assign({ ok: false, reason: "forced-update" }, await versionInfo());
   if (!versions.includes(version)) return { ok: false, reason: "not-cached" };
   const meta = await readMeta();
   if (meta.active !== version) {
@@ -121,11 +127,15 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
+  const done = (async () => {
     const meta = await readMeta();
     const versions = await cachedVersions();
     // أول تثبيت (أو ضاع الإصدار المختار): ابدأ بالإصدار الحالي
     if (!meta.active || !versions.includes(meta.active)) meta.active = SW_VERSION;
+    // تحديث إجباري: أي إصدار أقدم من MIN_VERSION بيتشال (حتى لو المستخدم كان اختار يفضل عليه)
+    const forced = cmpVer(meta.active, MIN_VERSION) < 0;
+    if (forced) meta.active = SW_VERSION;
+    if (meta.previous && cmpVer(meta.previous, MIN_VERSION) < 0) meta.previous = null;
     meta.latest = SW_VERSION;
     await writeMeta(meta);
     await cleanupCaches(meta);
@@ -133,7 +143,15 @@ self.addEventListener("activate", event => {
     const info = await versionInfo();
     const clients = await self.clients.matchAll({ type: "window" });
     clients.forEach(c => c.postMessage(Object.assign({}, info, { type: "VERSION_AVAILABLE" })));
-  })());
+    return forced;
+  })();
+  event.waitUntil(done);
+  // الصفحات المفتوحة على إصدار قديم: تتحمّل من جديد على الإصدار الحالي (البيانات محفوظة على الجهاز).
+  // بعد التفعيل مش جوّاه: طلب الصفحة نفسه بيستنى التفعيل يخلص، فلو استنيناه جوّه التفعيل التطبيق يعلّق.
+  done.then(forced => {
+    if (!forced) return;
+    self.clients.matchAll({ type: "window" }).then(list => list.forEach(c => { if (c.navigate) c.navigate(c.url).catch(() => null); }));
+  }).catch(() => null);
 });
 
 self.addEventListener("message", event => {
