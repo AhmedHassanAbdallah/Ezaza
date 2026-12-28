@@ -13,7 +13,7 @@
  * عند إصدار تحديث جديد: غيّر SW_VERSION هنا + APP_VERSION في index.html + version.json
  * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
  */
-const SW_VERSION = "2.4.1";
+const SW_VERSION = "2.5.0";
 
 const APP_PREFIX = "hesabaty-app-";
 const META_CACHE = "hesabaty-meta";
@@ -32,7 +32,8 @@ const APP_FILES = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-192.png",
   "./icons/icon-maskable-512.png",
-  "./icons/developer.jpg"
+  "./icons/developer.jpg",
+  "./icons/arzaqi.png"
 ];
 
 /* ---------- أدوات مساعدة ---------- */
