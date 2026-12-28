@@ -275,6 +275,40 @@
     .inv-amount { text-align: left; font-weight: 900; color: var(--primary); white-space: nowrap; font-size: .92rem; }
     .inv-amount small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; }
     #appConfirmText { white-space: pre-line; }
+    /* إيقاف حساباتي والانتقال لأرزقي */
+    .sunset { display: none; position: fixed; inset: 0; z-index: 1500; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sunset.open { display: block; }
+    body.ss-lock { overflow: hidden; }
+    .ss-wrap { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 28px); }
+    .ss-hero { position: relative; overflow: hidden; text-align: center; color: #fff; border-radius: 24px; padding: 22px 18px 18px; margin-bottom: 14px;
+      background: radial-gradient(120% 90% at 50% 0%, #1e4d63 0%, #0c2a3a 55%, #071a26 100%); box-shadow: 0 14px 34px rgba(7,26,38,.35); }
+    .ss-logo { width: 84px; height: 84px; border-radius: 22px; display: block; margin: 0 auto 12px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+    .ss-tag { display: inline-block; font-size: .74rem; font-weight: 900; padding: 4px 12px; border-radius: 99px; background: rgba(255,138,31,.18); color: #ffb469; border: 1px solid rgba(255,138,31,.45); margin-bottom: 10px; }
+    .ss-tag.locked { background: rgba(255,77,87,.18); color: #ff9aa0; border-color: rgba(255,77,87,.5); }
+    .ss-hero h2 { font-size: 1.32rem; font-weight: 900; line-height: 1.5; margin: 0 0 8px; }
+    .ss-hero p { font-size: .9rem; line-height: 1.8; color: #cfe1ea; margin: 0; }
+    .ss-count { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 14px; padding: 8px 18px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+    .ss-count b { font-size: 2rem; font-weight: 900; color: #ffb469; line-height: 1; }
+    .ss-count span { font-size: .85rem; font-weight: 800; color: #e6f0f5; }
+    .ss-card h3 { font-size: 1rem; font-weight: 900; margin: 0 0 10px; }
+    .ss-feats { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+    .ss-feats li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 9px 11px; font-size: .88rem; font-weight: 700; line-height: 1.65; }
+    .ss-feats li i { flex-shrink: 0; font-style: normal; font-size: 1.05rem; line-height: 1.5; }
+    .ss-steps { list-style: none; counter-reset: ss; display: grid; gap: 10px; margin: 0; padding: 0; }
+    .ss-steps li { counter-increment: ss; position: relative; padding-inline-start: 40px; font-size: .88rem; line-height: 1.75; font-weight: 600; }
+    .ss-steps li::before { content: counter(ss); position: absolute; inset-inline-start: 0; top: 0; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+      font-weight: 900; color: #fff; background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); }
+    .ss-steps b { font-weight: 900; }
+    .ss-actions { display: grid; gap: 10px; margin-top: 4px; }
+    .ss-actions .btn { min-height: 54px; font-size: 1rem; }
+    .btn-play { background: linear-gradient(135deg, #12a37a, #0b7a5b); color: #fff; box-shadow: 0 8px 20px rgba(11,122,91,.32); }
+    .ss-bk { text-align: center; font-size: .8rem; font-weight: 800; margin-top: 2px; color: var(--muted); }
+    .ss-bk.ok { color: var(--success); }
+    .ss-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border: 1.5px solid rgba(255,138,31,.45); background: linear-gradient(0deg, rgba(255,138,31,.10), rgba(255,138,31,.04));
+      border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; cursor: pointer; color: var(--text); font: inherit; }
+    .ss-banner img { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
+    .ss-banner b { display: block; font-weight: 900; font-size: .92rem; }
+    .ss-banner span { display: block; font-size: .76rem; color: var(--muted); font-weight: 700; }
     .card-del { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 11px; background: var(--danger-soft); color: var(--danger); display: grid; place-items: center; cursor: pointer; padding: 0; margin-inline-start: -2px; }
     .card-del svg { width: 18px; height: 18px; }
     .card-del:active { transform: scale(.92); }
@@ -719,6 +753,10 @@
 
     <!-- الرئيسية -->
     <section class="view active" id="view-home">
+      <button type="button" class="ss-banner hidden" id="ssBanner" onclick="showSunset()">
+        <img src="./icons/arzaqi.png" alt="">
+        <div style="flex:1;min-width:0"><b id="ssBannerTitle">حساباتي هيتوقف قريب</b><span>انقل بياناتك لتطبيق «أرزقي» — اعرف إزاي</span></div>
+      </button>
       <section class="home-sum">
         <div class="hs-label">المتبقي لك عند العملاء</div>
         <div class="hs-value"><span id="homeDue">0</span> <small class="cur">ج.م</small></div>
@@ -1323,7 +1361,53 @@
   </div>
   <div class="stack">
     <button type="button" class="btn btn-accent" id="appUpdBtn" onclick="startAppUpdate()"><i data-icon="download"></i> تحميل وتثبيت التحديث</button>
+    <button type="button" class="btn btn-soft" onclick="exportBackupJSON()"><i data-icon="save"></i> خد نسخة احتياطية من بياناتك</button>
     <button type="button" class="btn btn-ghost" onclick="closeOverlay()">لاحقاً</button>
+  </div>
+</div>
+
+<div class="sunset" id="sunsetScreen" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+  <div class="ss-wrap">
+    <div class="ss-hero">
+      <img class="ss-logo" src="./icons/arzaqi.png" alt="أرزقي">
+      <span class="ss-tag" id="ssTag">تنبيه مهم</span>
+      <h2 id="ssTitle">حساباتي هيتوقف قريب</h2>
+      <p id="ssSub"></p>
+      <div class="ss-count" id="ssCount"><b id="ssDays">١٥</b><span id="ssDaysWord">يوم لحد ما يتقفل</span></div>
+    </div>
+
+    <div class="ss-actions" style="margin-bottom:14px">
+      <button type="button" class="btn btn-play" onclick="openArzaqiStore()"><i data-icon="download"></i> نزّل «أرزقي» من جوجل بلاي</button>
+      <button type="button" class="btn btn-primary" onclick="sunsetBackup()"><i data-icon="save"></i> خد نسخة احتياطية من بياناتك</button>
+      <div class="ss-bk" id="ssBackupLine"></div>
+    </div>
+
+    <div class="card ss-card">
+      <h3>انقل شغلك لأرزقي في ٣ خطوات</h3>
+      <ol class="ss-steps">
+        <li>دوس <b>«خد نسخة احتياطية من بياناتك»</b> — هتتحفظ ملف في التنزيلات على موبايلك، فيه كل الفواتير ونوتة العملاء وكشوفات الخامات.</li>
+        <li><b>نزّل «أرزقي»</b> من جوجل بلاي وافتحه.</li>
+        <li>في أرزقي افتح <b>قسم الكهرباء ← «المزيد» ← «استعادة نسخة احتياطية»</b> واختار الملف — وهتلاقي شغلك كله زي ما هو.</li>
+      </ol>
+    </div>
+
+    <div class="card ss-card">
+      <h3>إيه الجديد في «أرزقي»؟</h3>
+      <ul class="ss-feats">
+        <li><i>⚡</i><span>قسم الكهرباء فيه كل اللي متعود عليه في حساباتي: النقط والبنود، كشوف الخامات، ونوتة العملاء</span></li>
+        <li><i>🧰</i><span>١٤ مهنة في تطبيق واحد: كهربا، سباكة، تكييف، نقاشة، نجارة، ميكانيكا وغيرهم</span></li>
+        <li><i>💰</i><span>«أسعاري»: حدد أسعارك مرة واحدة وكل فاتورة جديدة تبدأ بيها</span></li>
+        <li><i>📄</i><span>فواتير وعروض أسعار ومقايسات PDF باسمك ولوجو شغلك، ومشاركة واتساب بدوسة</span></li>
+        <li><i>🤝</i><span>«بند اتفاق» اختياري يخلّي الفاتورة زي العقد بينك وبين العميل</span></li>
+        <li><i>☁️</i><span>نسخة احتياطية على موبايلك أو جوجل درايف، وترجّعها على أي موبايل جديد</span></li>
+        <li><i>✅</i><span>من جوجل بلاي: تحديثات أسهل، ومن غير إعلانات</span></li>
+      </ul>
+    </div>
+
+    <div class="ss-actions">
+      <button type="button" class="btn btn-ghost" id="ssLater" onclick="hideSunset()">كمّل على حساباتي دلوقتي</button>
+      <a class="btn btn-wa" href="https://wa.me/201015421255" target="_blank" rel="noopener"><i data-icon="chat"></i> محتاج مساعدة؟ كلّمني واتساب</a>
+    </div>
   </div>
 </div>
 
@@ -1335,7 +1419,7 @@
      تصميم وتطوير: أحمد حسن عبدالله  |  واتساب: +201015421255
      © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
      ========================================================= */
-  const APP_VERSION = '2.4.1';
+  const APP_VERSION = '2.5.0';
   // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
   const IS_BETA = /\/beta\//.test(location.pathname);
   const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -4086,9 +4170,19 @@
   // نسخة كاملة: الفواتير + نوتة العملاء + الإعدادات
   function exportBackupJSON() {
     syncLinkedInvoices();
-    downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
+    const now = new Date().toISOString();
+    // نفس الملف بيترجع في «أرزقي» من مكانين: قسم الكهرباء ← المزيد ← استعادة نسخة (الحقول اللي فوق)،
+    // أو «النسخ الاحتياطي» ← «رجّع من ملف» (format + localStorage بمفاتيح قسم الكهرباء في أرزقي).
+    const arzaqiKeys = {};
+    arzaqiKeys[MAIN_STORAGE_KEY] = JSON.stringify(appData);
+    arzaqiKeys['hesabaty_customers_v1'] = JSON.stringify({ version: 1, customers });
+    arzaqiKeys['hesabaty_settings_v1'] = JSON.stringify(settings);
+    arzaqiKeys['hesabaty_matlists_v1'] = JSON.stringify({ version: 1, lists: matLists });
+    downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: now, customers, settings, matLists,
+      format: 'hisabati-super-backup', formatVersion: 1, createdAt: now, sections: { electrical: 4 }, localStorage: arzaqiKeys, indexedDB: {} }),
       `حساباتي_نسخة_كاملة_${todayISO()}.json`);
     showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
+    if (typeof renderSunset === 'function') renderSunset();
   }
   // نسخة النوتة فقط
   function exportLedgerJSON() {
@@ -4416,8 +4510,69 @@
     });
   }
 
+  /* ---------------- إيقاف حساباتي والانتقال لأرزقي ----------------
+     تحذير لمدة أقصاها ١٥ يوم، وبعدها التطبيق بيتقفل: يفضل بس زرار أرزقي وزرار النسخة الاحتياطية.
+     البيانات نفسها مش بتتمسح، والنسخة الاحتياطية شغالة حتى بعد القفل. */
+  const ARZAQI_URL = 'https://play.google.com/store/apps/details?id=com.ahmedhassan.arzaqi';
+  const SUNSET_AT = new Date('2027-01-12T00:00:00+02:00').getTime();   // ١٢ يناير ٢٠٢٧ بتوقيت مصر
+  const SUNSET_DAY = '١٢ يناير ٢٠٢٧';
+  const arNum = n => Number(n).toLocaleString('ar-EG');
+  function sunsetLocked() { return Date.now() >= SUNSET_AT; }
+  function sunsetDaysLeft() { return Math.max(1, Math.ceil((SUNSET_AT - Date.now()) / 86400000)); }
+  function daysWord(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? `${arNum(n)} أيام` : `${arNum(n)} يوم`; }
+  function openArzaqiStore() { window.open(ARZAQI_URL, '_blank'); }
+  function sunsetBackup() { exportBackupJSON(); }
+  function renderSunset() {
+    const locked = sunsetLocked();
+    const n = sunsetDaysLeft();
+    const tag = document.getElementById('ssTag');
+    tag.textContent = locked ? 'حساباتي اتوقف' : 'تنبيه مهم';
+    tag.classList.toggle('locked', locked);
+    document.getElementById('ssTitle').textContent = locked ? 'حساباتي اتقفل — كمّل شغلك على «أرزقي»' : `حساباتي هيتوقف خلال ${daysWord(n)}`;
+    document.getElementById('ssSub').textContent = locked
+      ? 'بياناتك لسه محفوظة على موبايلك ومش هتضيع. خد منها نسخة احتياطية وانقلها لأرزقي، وهتلاقي فواتيرك وعملاءك وكشوفاتك زي ما هم.'
+      : `حساباتي بقى «أرزقي»: تطبيق جديد على جوجل بلاي فيه كل اللي بتحبه في حساباتي وأكتر. يوم ${SUNSET_DAY} حساباتي هيتقفل نهائياً، فخد نسخة من بياناتك وانقلها لأرزقي من دلوقتي.`;
+    document.getElementById('ssCount').classList.toggle('hidden', locked);
+    document.getElementById('ssDays').textContent = arNum(n);
+    document.getElementById('ssDaysWord').textContent = (n === 1 ? 'يوم' : n <= 10 ? 'أيام' : 'يوم') + ' لحد ما يتقفل';
+    document.getElementById('ssLater').classList.toggle('hidden', locked);
+    const last = Number(localStorage.getItem(BACKUP_KEY)) || 0;
+    const bk = document.getElementById('ssBackupLine');
+    if (last) {
+      const d = new Date(last);
+      const today = new Date().toDateString() === d.toDateString();
+      bk.textContent = `✓ آخر نسخة اتاخدت ${today ? 'النهارده' : d.toLocaleDateString('ar-EG')} الساعة ${d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}`;
+      bk.className = 'ss-bk ok';
+    } else { bk.textContent = 'لسه ما خدتش نسخة احتياطية'; bk.className = 'ss-bk'; }
+    const banner = document.getElementById('ssBanner');
+    banner.classList.toggle('hidden', locked);
+    document.getElementById('ssBannerTitle').textContent = `حساباتي هيتوقف خلال ${daysWord(n)}`;
+  }
+  function showSunset() {
+    renderSunset();
+    document.getElementById('sunsetScreen').classList.add('open');
+    document.body.classList.add('ss-lock');
+    document.getElementById('sunsetScreen').scrollTop = 0;
+  }
+  function hideSunset() {
+    if (sunsetLocked()) return;
+    document.getElementById('sunsetScreen').classList.remove('open');
+    document.body.classList.remove('ss-lock');
+    renderSunset();
+  }
+  function checkSunset() {
+    renderSunset();
+    if (sunsetLocked() && !document.getElementById('sunsetScreen').classList.contains('open')) showSunset();
+  }
+  function initSunset() {
+    showSunset();   // التحذير بيظهر في كل فتحة للتطبيق، وبعد المعاد بيفضل ظاهر على طول
+    setInterval(checkSunset, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSunset(); });
+  }
+
   initApp();
   initServiceWorker();
+  initSunset();
 </script>
 </body>
 </html>
